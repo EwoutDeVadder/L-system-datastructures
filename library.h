@@ -16,6 +16,7 @@ public:
     const SymbolType predecessor;
     const std::vector<SymbolType> successor;
     Production(SymbolType predecessor, std::vector<SymbolType> successor);
+    Production(SymbolType predecessor, SymbolType successor);
     bool operator==(const Production& other);
 };
 
@@ -39,6 +40,10 @@ bool isValidProduction(
 template <typename SymbolType>
 class LSystemInterpreter
 {
+private:
+    std::vector<SymbolType> axiom, currentIteration;
+    const std::unordered_set<Production<SymbolType>> productions;
+
  public:
      // This constructor takes an axiom, a set of productions and
      // an alphabet and stores these in the fields.

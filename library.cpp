@@ -11,6 +11,12 @@ Production<SymbolType>::Production(SymbolType predecessor, std::vector<SymbolTyp
 }
 
 template<typename SymbolType>
+Production<SymbolType>::Production(SymbolType predecessor, SymbolType successor){
+    this->successor = {successor};
+    this->predecessor = predecessor;
+}
+
+template<typename SymbolType>
 bool Production<SymbolType>::operator==(const Production& other) {
     return predecessor == other.predecessor && successor == other.successor;
 }
@@ -21,25 +27,48 @@ template<typename SymbolType>
 LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType> &axiom, // starting symbol
                                                    const std::unordered_set<Production<SymbolType>> &productions, // rules
                                                    const std::unordered_set<SymbolType> &alphabet) { // alphabet
-    // check validity of productions
-    std::unordered_set<SymbolType> list;
-    for(auto rule : productions){
-        if (!isValidProduction(rule, alphabet)) throw std::invalid_argument("Letter not in alphabet");
-        if(!list.insert(rule.predecessor).second) throw std::invalid_argument("Rule predecessor already exists");
+    // check validity of axiom
+    for (const auto& s : axiom){
+        if (alphabet.find(s) == alphabet.end()) throw std::invalid_argument("Axiom contains a symbol not in the alphabet"); // element == null basically
     }
 
+    this->axiom = axiom;
 
+    // check validity of productions
+    std::unordered_set<SymbolType> predecessorsPresent;
+    for (auto& rule: productions) {
+        if (!isValidProduction(rule, alphabet)) throw std::invalid_argument("Letter not in alphabet");
+        if (!predecessorsPresent.insert(rule.predecessor).second) throw std::invalid_argument("Rule predecessor already exists");
+    }
 
-}
+    std::unordered_set<SymbolType> notPresent;
+    for (const auto& needed : alphabet)
+        if (predecessorsPresent.find(needed) == predecessorsPresent.end()) notPresent.insert(needed);
 
-template<typename SymbolType>
-std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {
-    return std::vector<SymbolType>();
+    for(const auto& needed : notPresent){
+        productions.insert(Production(needed, needed));
+    }
+
+    this->productions = productions;
 }
 
 template<typename SymbolType>
 void LSystemInterpreter<SymbolType>::reset() {
+    currentIteration = axiom;
+}
 
+template<typename SymbolType>
+std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {
+    std::vector<SymbolType> newIteration;
+    newIteration.reserve(currentIteration.size());
+
+    for (const auto& s : currentIteration)
+    {
+        const auto& successor = productions.at(s);
+        newIteration.insert(newIteration.end(), successor.begin(), successor.end());
+    }
+    currentIteration = std::move(newIteration);
+    return currentIteration;
 }
 
 // Functions
