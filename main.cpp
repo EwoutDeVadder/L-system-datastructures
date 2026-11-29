@@ -1,7 +1,7 @@
 //
 // Created by Ewout on 29/11/2026.
 //
-#include "library.cpp"   // templates are defined in the .cpp, so include it
+#include "library.h"
 
 #include <iostream>
 #include <string>

@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <unordered_set>
+#include <unordered_map>
 
 
 template <typename SymbolType>
@@ -17,7 +18,7 @@ public:
 };
 
 // std::unordered_set needs a hash for Production.
-// Equal productions (same predecessor and successor) get equal hashes.
+// Polynomial hash
 template <typename SymbolType>
 struct std::hash<Production<SymbolType>> {
     size_t operator()(const Production<SymbolType> &p) const {
@@ -41,7 +42,8 @@ class LSystemInterpreter
 private:
     std::vector<SymbolType> axiom;
     mutable std::vector<SymbolType> currentIteration;
-    std::unordered_set<Production<SymbolType>> productions;
+    //std::unordered_set<Production<SymbolType>> productions;
+    std::unordered_map<SymbolType, std::vector<SymbolType>> productionLUT;
 
  public:
      LSystemInterpreter(
@@ -55,5 +57,5 @@ private:
 };
 
 
-
+#include "library.tpp"
 #endif //L_SYSTEMS_LIBRARY_H

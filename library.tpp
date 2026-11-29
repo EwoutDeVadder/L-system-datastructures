@@ -20,8 +20,8 @@ bool Production<SymbolType>::operator==(const Production& other) const{
 template<typename SymbolType>
 LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType> &axiom, // starting symbol
                                                    const std::unordered_set<Production<SymbolType>> &productions, // rules
-                                                   const std::unordered_set<SymbolType> &alphabet)
-                                                   : axiom(axiom), currentIteration(axiom), productions(productions){ // alphabet
+                                                   const std::unordered_set<SymbolType> &alphabet) // alphabet
+                                                   : axiom(axiom), currentIteration(axiom)/*, productions(productions)*/{
     // check validity of axiom
     for (const auto& s : axiom){
         if (alphabet.find(s) == alphabet.end()) throw std::invalid_argument("Axiom contains a symbol not in the alphabet"); // element == null basically
@@ -32,6 +32,8 @@ LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType>
     for (auto& rule: productions) {
         if (!isValidProduction(rule, alphabet)) throw std::invalid_argument("Letter not in alphabet");
         if (!predecessorsPresent.insert(rule.predecessor).second) throw std::invalid_argument("Rule predecessor already exists");
+
+        productionLUT.insert({rule.predecessor, rule.successor});
     }
 
     std::unordered_set<SymbolType> notPresent;
@@ -39,7 +41,8 @@ LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType>
         if (predecessorsPresent.find(needed) == predecessorsPresent.end()) notPresent.insert(needed);
 
     for(const auto& needed : notPresent){
-        this->productions.insert(Production<SymbolType>(needed, needed));
+        //this->productions.insert(Production<SymbolType>(needed, needed));
+        productionLUT.insert({needed, {needed}});
     }
 }
 
@@ -53,15 +56,9 @@ std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {
     std::vector<SymbolType> newIteration;
     newIteration.reserve(currentIteration.size() * 2); // cheap memory cost estimate
 
-    for (const auto& s : currentIteration){
-        for (const auto& production : productions){
-            if (production.predecessor == s){
-                newIteration.insert(newIteration.end(),
-                                    production.successor.begin(),
-                                    production.successor.end());
-                break;
-            }
-        }
+    for (const auto& predecessor : currentIteration){
+        auto successors = productionLUT.find(predecessor); // O(1) on average
+        newIteration.insert(newIteration.end(), successors->second.begin(), successors->second.end());
     }
 
     currentIteration = std::move(newIteration);
