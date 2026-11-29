@@ -5,16 +5,10 @@
 
 // Production Class
 template<typename SymbolType>
-Production<SymbolType>::Production(SymbolType predecessor, std::vector<SymbolType> successor){
-    this->successor = successor;
-    this->predecessor = predecessor;
-}
+Production<SymbolType>::Production(SymbolType predecessor, std::vector<SymbolType> successor) : predecessor(predecessor), successor(successor) {}
 
 template<typename SymbolType>
-Production<SymbolType>::Production(SymbolType predecessor, SymbolType successor){
-    this->successor = {successor};
-    this->predecessor = predecessor;
-}
+Production<SymbolType>::Production(SymbolType predecessor, SymbolType successor) : predecessor(predecessor), successor{successor} {}
 
 template<typename SymbolType>
 bool Production<SymbolType>::operator==(const Production& other) const{
@@ -26,13 +20,12 @@ bool Production<SymbolType>::operator==(const Production& other) const{
 template<typename SymbolType>
 LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType> &axiom, // starting symbol
                                                    const std::unordered_set<Production<SymbolType>> &productions, // rules
-                                                   const std::unordered_set<SymbolType> &alphabet) { // alphabet
+                                                   const std::unordered_set<SymbolType> &alphabet)
+                                                   : axiom(axiom), currentIteration(axiom), productions(productions){ // alphabet
     // check validity of axiom
     for (const auto& s : axiom){
         if (alphabet.find(s) == alphabet.end()) throw std::invalid_argument("Axiom contains a symbol not in the alphabet"); // element == null basically
     }
-
-    this->axiom = axiom;
 
     // check validity of productions
     std::unordered_set<SymbolType> predecessorsPresent;
@@ -46,10 +39,8 @@ LSystemInterpreter<SymbolType>::LSystemInterpreter(const std::vector<SymbolType>
         if (predecessorsPresent.find(needed) == predecessorsPresent.end()) notPresent.insert(needed);
 
     for(const auto& needed : notPresent){
-        productions.insert(Production(needed, needed));
+        this->productions.insert(Production<SymbolType>(needed, needed));
     }
-
-    this->productions = productions;
 }
 
 template<typename SymbolType>
