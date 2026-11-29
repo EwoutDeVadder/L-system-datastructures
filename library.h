@@ -17,7 +17,7 @@ public:
     const std::vector<SymbolType> successor;
     Production(SymbolType predecessor, std::vector<SymbolType> successor);
     Production(SymbolType predecessor, SymbolType successor);
-    bool operator==(const Production& other);
+    bool operator==(const Production& other) const;
 };
 
 // This function verifies that all symbols in the production

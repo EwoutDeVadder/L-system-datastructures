@@ -17,7 +17,7 @@ Production<SymbolType>::Production(SymbolType predecessor, SymbolType successor)
 }
 
 template<typename SymbolType>
-bool Production<SymbolType>::operator==(const Production& other) {
+bool Production<SymbolType>::operator==(const Production& other) const{
     return predecessor == other.predecessor && successor == other.successor;
 }
 
@@ -60,13 +60,19 @@ void LSystemInterpreter<SymbolType>::reset() {
 template<typename SymbolType>
 std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {
     std::vector<SymbolType> newIteration;
-    newIteration.reserve(currentIteration.size());
+    newIteration.reserve(currentIteration.size() * 2); // cheap memory cost estimate
 
-    for (const auto& s : currentIteration)
-    {
-        const auto& successor = productions.at(s);
-        newIteration.insert(newIteration.end(), successor.begin(), successor.end());
+    for (const auto& s : currentIteration){
+        for (const auto& production : productions){
+            if (production.predecessor == s){
+                newIteration.insert(newIteration.end(),
+                                    production.successor.begin(),
+                                    production.successor.end());
+                break;
+            }
+        }
     }
+
     currentIteration = std::move(newIteration);
     return currentIteration;
 }
