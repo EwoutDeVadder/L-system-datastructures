@@ -13,10 +13,8 @@ target_link_libraries(test_main PRIVATE L_systems)
 
 # Python
 
-find_package(Python COMPONENTS Interpreter Development REQUIRED)
-execute_process(COMMAND ${Python_EXECUTABLE} -m pybind11 --cmakedir
-        OUTPUT_VARIABLE pybind11_DIR OUTPUT_STRIP_TRAILING_WHITESPACE)
-find_package(pybind11 CONFIG REQUIRED)
+find_package(Python COMPONENTS Interpreter Development.Module REQUIRED)
+add_subdirectory(extern/pybind11)
 
 pybind11_add_module(lsystem_cpp python_wrapper.cpp)
 target_link_libraries(lsystem_cpp PRIVATE L_systems)
