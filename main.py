@@ -13,7 +13,7 @@ ALPHABET = "XF+-[]"
 ANGLE = 25         # degrees for + and -
 STEP = 4           # length of one F
 ITERATIONS = 6    # keep this modest, the string grows fast
-ANIMATE = True    # True = watch the turtle walk (slow for big trees)
+ANIMATE = False    # True = watch the turtle walk (slow for big trees)
 
 
 def generate(iterations):
