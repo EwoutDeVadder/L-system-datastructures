@@ -51,8 +51,8 @@ void LSystemInterpreter<SymbolType>::reset() {
     currentIteration = axiom;
 }
 
-template<typename SymbolType>
-std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {
+template<typename SymbolType>                                                   // OT( n + m )  n = current iteration  m = next iteration
+std::vector<SymbolType> LSystemInterpreter<SymbolType>::operator()() const {    // OS( 2m ) -> returns a copy
     std::vector<SymbolType> newIteration;
     newIteration.reserve(currentIteration.size() * 2); // cheap memory cost estimate
 

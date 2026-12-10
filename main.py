@@ -52,7 +52,7 @@ def draw(commands):
 
         if c == "F":
             # darker brown near the trunk, green higher in the branches
-            t.color("saddle brown" if len(stack) < 2 else "forest green" if len(stack) < 4 else "lime green")
+            t.color("saddle brown" if len(stack) < 2 else "forest green" if len(stack) < 4 else "lime")
             t.forward(STEP)
         elif c == "+":
             t.right(ANGLE)

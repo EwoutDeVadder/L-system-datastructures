@@ -9,11 +9,9 @@
 int main() {
     std::unordered_set<Production<char>> productions = {
             Production<char>('A', std::vector<char>{'B', 'C'}),
-            Production<char>('B', std::vector<char>{'A', '['}),
+            Production<char>('B', std::vector<char>{'A', '[', 'C', ']'}),
             Production<char>('C', std::vector<char>{'D','A', 'B'}),
             Production<char>('D', std::vector<char>{'D', 'C'}),
-            Production<char>('[', std::vector<char>{'[', 'C', ']'}),
-            Production<char>(']', std::vector<char>{'A', ']'})
     };
     std::unordered_set<char> alphabet = {'A', 'B', 'C', 'D', '[', ']'};
 
