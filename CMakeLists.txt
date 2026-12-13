@@ -26,3 +26,8 @@ set_target_properties(lsystem_cpp PROPERTIES
 if(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_link_options(lsystem_cpp PRIVATE -static-libgcc -static-libstdc++ -static)
 endif()
+
+# Tests
+
+add_executable(unitTests tests/UnitTest.cpp)
+target_include_directories(unitTests PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/include)
